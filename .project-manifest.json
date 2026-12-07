@@ -1,0 +1,402 @@
+{
+  "project_shape": "fullstack",
+  "name": "绣边成针",
+  "modules": [
+    {
+      "id": "rails",
+      "path": "domain/rails.js",
+      "responsibility": "rails 实现的领域或界面操作",
+      "used_by": [
+        "rails",
+        "stitch"
+      ]
+    },
+    {
+      "id": "shape",
+      "path": "domain/shape.js",
+      "responsibility": "onEdge、segmentTouches、simpleRing、contains、containedSegment 实现的领域或界面操作",
+      "used_by": [
+        "rails",
+        "stitch"
+      ]
+    },
+    {
+      "id": "panel",
+      "path": "domain/panel.js",
+      "responsibility": "panel 实现的领域或界面操作",
+      "used_by": [
+        "rails"
+      ]
+    },
+    {
+      "id": "run",
+      "path": "domain/run.js",
+      "responsibility": "校验并组装一次完整业务计算",
+      "used_by": [
+        "rails",
+        "spacing",
+        "stitch",
+        "underlay",
+        "travel",
+        "passes",
+        "coverage",
+        "materials",
+        "proof",
+        "export"
+      ]
+    },
+    {
+      "id": "spacing",
+      "path": "domain/spacing.js",
+      "responsibility": "pairs 实现的领域或界面操作",
+      "used_by": [
+        "spacing",
+        "stitch"
+      ]
+    },
+    {
+      "id": "arclength",
+      "path": "domain/arclength.js",
+      "responsibility": "arc、along 实现的领域或界面操作",
+      "used_by": [
+        "spacing",
+        "underlay"
+      ]
+    },
+    {
+      "id": "stitch",
+      "path": "domain/stitch.js",
+      "responsibility": "stitch、satin 实现的领域或界面操作",
+      "used_by": [
+        "spacing",
+        "stitch",
+        "coverage",
+        "materials"
+      ]
+    },
+    {
+      "id": "underlay",
+      "path": "domain/underlay.js",
+      "responsibility": "underlay 实现的领域或界面操作",
+      "used_by": [
+        "underlay"
+      ]
+    },
+    {
+      "id": "passes",
+      "path": "domain/passes.js",
+      "responsibility": "lay 实现的领域或界面操作",
+      "used_by": [
+        "underlay",
+        "travel",
+        "passes",
+        "export"
+      ]
+    },
+    {
+      "id": "travel",
+      "path": "domain/travel.js",
+      "responsibility": "planTravel 实现的领域或界面操作",
+      "used_by": [
+        "travel",
+        "materials"
+      ]
+    },
+    {
+      "id": "materials",
+      "path": "domain/materials.js",
+      "responsibility": "material 实现的领域或界面操作",
+      "used_by": [
+        "travel",
+        "materials"
+      ]
+    },
+    {
+      "id": "diagnostic",
+      "path": "domain/diagnostic.js",
+      "responsibility": "inspect 实现的领域或界面操作",
+      "used_by": [
+        "passes",
+        "export"
+      ]
+    },
+    {
+      "id": "export",
+      "path": "domain/export.js",
+      "responsibility": "machine 实现的领域或界面操作",
+      "used_by": [
+        "passes",
+        "export"
+      ]
+    },
+    {
+      "id": "coverage",
+      "path": "domain/coverage.js",
+      "responsibility": "coverage 实现的领域或界面操作",
+      "used_by": [
+        "coverage",
+        "proof"
+      ]
+    },
+    {
+      "id": "vector",
+      "path": "domain/vector.js",
+      "responsibility": "distance、mix、cross 实现的领域或界面操作",
+      "used_by": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "proof",
+      "path": "domain/proof.js",
+      "responsibility": "measurements 实现的领域或界面操作",
+      "used_by": [
+        "proof"
+      ]
+    },
+    {
+      "id": "web:weave-view",
+      "path": "web/weave-view.js",
+      "responsibility": "weaveView 实现的领域或界面操作",
+      "used_by": [
+        "proof"
+      ]
+    },
+    {
+      "id": "web:stitch-sheet",
+      "path": "web/stitch-sheet.js",
+      "responsibility": "stitchSheet 实现的领域或界面操作",
+      "used_by": [
+        "proof"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "rails",
+      "name": "成对织边",
+      "entry": "POST /api/satin-field/proof",
+      "success": "两边线生成简单闭合的布片边界",
+      "failure": "交叉或零面积边界拒绝载入",
+      "verification": "node tools/check.js rails",
+      "steps": [
+        "由 run 验证输入并运行成对织边",
+        "两边线生成简单闭合的布片边界"
+      ],
+      "module_ids": [
+        "rails",
+        "shape",
+        "panel",
+        "run"
+      ]
+    },
+    {
+      "id": "spacing",
+      "name": "沿边取样",
+      "entry": "POST /api/satin-field/proof",
+      "success": "按弧长规则排针且末端纳入校样",
+      "failure": "无法维持设定针距时产生可定位诊断",
+      "verification": "node tools/check.js spacing",
+      "steps": [
+        "由 run 验证输入并运行沿边取样",
+        "按弧长规则排针且末端纳入校样"
+      ],
+      "module_ids": [
+        "spacing",
+        "arclength",
+        "stitch",
+        "run"
+      ]
+    },
+    {
+      "id": "stitch",
+      "name": "正面针迹",
+      "entry": "POST /api/satin-field/proof",
+      "success": "成对边线生成同一块布上的缎针",
+      "failure": "跨距或穿越布片边界的异常针可复核",
+      "verification": "node tools/check.js stitch",
+      "steps": [
+        "由 run 验证输入并运行正面针迹",
+        "成对边线生成同一块布上的缎针"
+      ],
+      "module_ids": [
+        "stitch",
+        "rails",
+        "shape",
+        "spacing",
+        "run"
+      ]
+    },
+    {
+      "id": "underlay",
+      "name": "底针",
+      "entry": "POST /api/satin-field/proof",
+      "success": "底针进入对应绣片的有序工艺操作",
+      "failure": "越界线路保留问题证据并暂停机读输出",
+      "verification": "node tools/check.js underlay",
+      "steps": [
+        "由 run 验证输入并运行底针",
+        "底针进入对应绣片的有序工艺操作"
+      ],
+      "module_ids": [
+        "underlay",
+        "arclength",
+        "passes",
+        "run"
+      ]
+    },
+    {
+      "id": "travel",
+      "name": "跨片走线",
+      "entry": "POST /api/satin-field/proof",
+      "success": "判断背线能否连续连接或需要剪线",
+      "failure": "不能安全跨越的连接不会作为合法背线输出",
+      "verification": "node tools/check.js travel",
+      "steps": [
+        "由 run 验证输入并运行跨片走线",
+        "判断背线能否连续连接或需要剪线"
+      ],
+      "module_ids": [
+        "travel",
+        "materials",
+        "passes",
+        "run"
+      ]
+    },
+    {
+      "id": "passes",
+      "name": "正反面显示与叠序",
+      "entry": "POST /api/satin-field/proof",
+      "success": "保持每绣片底针、正面和必要剪线顺序",
+      "failure": "存在返修点时针路证据仍能查看",
+      "verification": "node tools/check.js passes",
+      "steps": [
+        "由 run 验证输入并运行正反面显示与叠序",
+        "保持每绣片底针、正面和必要剪线顺序"
+      ],
+      "module_ids": [
+        "passes",
+        "diagnostic",
+        "export",
+        "run"
+      ]
+    },
+    {
+      "id": "coverage",
+      "name": "覆盖图与面内判定",
+      "entry": "POST /api/satin-field/proof",
+      "success": "按布片内网格统计正面覆盖",
+      "failure": "布面外采样不计入覆盖率",
+      "verification": "node tools/check.js coverage",
+      "steps": [
+        "由 run 验证输入并运行覆盖图与面内判定",
+        "按布片内网格统计正面覆盖"
+      ],
+      "module_ids": [
+        "coverage",
+        "vector",
+        "stitch",
+        "run"
+      ]
+    },
+    {
+      "id": "materials",
+      "name": "布料与针距边界",
+      "entry": "POST /api/satin-field/proof",
+      "success": "工艺设定参与针距和背线安全约束",
+      "failure": "超范围材料数值返回校验错误",
+      "verification": "node tools/check.js materials",
+      "steps": [
+        "由 run 验证输入并运行布料与针距边界",
+        "工艺设定参与针距和背线安全约束"
+      ],
+      "module_ids": [
+        "materials",
+        "travel",
+        "stitch",
+        "run"
+      ]
+    },
+    {
+      "id": "proof",
+      "name": "针迹统计与校样",
+      "entry": "POST /api/satin-field/proof",
+      "success": "正反面校样可以查看同一份针路",
+      "failure": "无效针位与可交付路径分别展示",
+      "verification": "node tools/check.js proof",
+      "steps": [
+        "由 run 验证输入并运行针迹统计与校样",
+        "正反面校样可以查看同一份针路"
+      ],
+      "module_ids": [
+        "proof",
+        "coverage",
+        "web:weave-view",
+        "web:stitch-sheet",
+        "run"
+      ]
+    },
+    {
+      "id": "export",
+      "name": "机读针路序列",
+      "entry": "POST /api/satin-field/proof",
+      "success": "机读指令与通过校验的实际操作一一对应",
+      "failure": "存在工艺问题时不给出机读命令",
+      "verification": "node tools/check.js export",
+      "steps": [
+        "由 run 验证输入并运行机读针路序列",
+        "机读指令与通过校验的实际操作一一对应"
+      ],
+      "module_ids": [
+        "export",
+        "passes",
+        "diagnostic",
+        "run"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      {
+        "id": "rails",
+        "description": "两边线生成简单闭合的布片边界"
+      },
+      {
+        "id": "spacing",
+        "description": "按弧长规则排针且末端纳入校样"
+      },
+      {
+        "id": "stitch",
+        "description": "成对边线生成同一块布上的缎针"
+      },
+      {
+        "id": "underlay",
+        "description": "底针进入对应绣片的有序工艺操作"
+      },
+      {
+        "id": "travel",
+        "description": "判断背线能否连续连接或需要剪线"
+      },
+      {
+        "id": "passes",
+        "description": "保持每绣片底针、正面和必要剪线顺序"
+      },
+      {
+        "id": "coverage",
+        "description": "按布片内网格统计正面覆盖"
+      },
+      {
+        "id": "materials",
+        "description": "工艺设定参与针距和背线安全约束"
+      },
+      {
+        "id": "proof",
+        "description": "正反面校样可以查看同一份针路"
+      },
+      {
+        "id": "export",
+        "description": "机读指令与通过校验的实际操作一一对应"
+      }
+    ]
+  }
+}

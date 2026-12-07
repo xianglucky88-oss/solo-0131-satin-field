@@ -1,0 +1,56 @@
+{
+  "project_shape": "fullstack",
+  "language": "JavaScript",
+  "platforms": [
+    "Linux"
+  ],
+  "runtime": "Node.js >=20",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "rails",
+      "command": "node tools/check.js rails"
+    },
+    {
+      "workflow_id": "spacing",
+      "command": "node tools/check.js spacing"
+    },
+    {
+      "workflow_id": "stitch",
+      "command": "node tools/check.js stitch"
+    },
+    {
+      "workflow_id": "underlay",
+      "command": "node tools/check.js underlay"
+    },
+    {
+      "workflow_id": "travel",
+      "command": "node tools/check.js travel"
+    },
+    {
+      "workflow_id": "passes",
+      "command": "node tools/check.js passes"
+    },
+    {
+      "workflow_id": "coverage",
+      "command": "node tools/check.js coverage"
+    },
+    {
+      "workflow_id": "materials",
+      "command": "node tools/check.js materials"
+    },
+    {
+      "workflow_id": "proof",
+      "command": "node tools/check.js proof"
+    },
+    {
+      "workflow_id": "export",
+      "command": "node tools/check.js export"
+    }
+  ]
+}
