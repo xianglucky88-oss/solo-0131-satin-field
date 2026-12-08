@@ -51,6 +51,14 @@
     {
       "workflow_id": "export",
       "command": "node tools/check.js export"
+    },
+    {
+      "workflow_id": "spool_shortage",
+      "command": "node tools/check.js spool_shortage"
+    },
+    {
+      "workflow_id": "spool_pause",
+      "command": "node tools/check.js spool_pause"
     }
   ]
 }

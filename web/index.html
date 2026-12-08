@@ -26,6 +26,13 @@
       <section id="evidence" aria-label="结果证据"></section>
     </section>
   </main>
+  <section id="production-panel" class="workspace" aria-labelledby="production-title">
+    <div class="workspace-title"><h2 id="production-title">生产工单</h2><button data-example type="button">载入生产工单样例</button></div>
+    <details><summary>编辑生产工单输入</summary><textarea data-input aria-label="生产工单 JSON" rows="9" spellcheck="false"></textarea></details>
+    <div class="actions"><button data-run class="primary" type="button">运行生产工单</button><button data-export type="button" disabled>下载可执行针路</button></div>
+    <p data-status role="status" aria-live="polite"></p>
+    <div data-result></div>
+  </section>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

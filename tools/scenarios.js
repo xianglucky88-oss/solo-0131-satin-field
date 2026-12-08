@@ -1,3 +1,4 @@
+import { planProduction, productionSample } from '../domain/production-order.js';
 import assert from 'node:assert/strict';
 import { run } from '../domain/run.js';
 import { example } from '../domain/example.js';
@@ -9,6 +10,32 @@ function proof(alter = () => {}) {
 }
 
 export const scenarios = {
+  spool_shortage() {
+    const input = productionSample();
+    const full = planProduction(input);
+    const color = full.cuts[0].ink;
+    const nextDifferent = full.cuts.find(row => row.ink !== color);
+    const piece = nextDifferent.need * .6;
+    input.spools = input.spools.filter(spool => spool.ink !== nextDifferent.ink);
+    input.spools.push({ id:'split-a',ink:nextDifferent.ink,mm:piece },{ id:'split-b',ink:nextDifferent.ink,mm:piece });
+    const result = planProduction(input);
+    assert.equal(result.state,'spool-shortage');
+    assert.equal(result.blocked.segment,nextDifferent.id);
+    assert.equal(result.commands.at(-1).kind,'trim');
+    assert.equal(result.remaining.find(row => row.id === 'split-a').mm,piece);
+  },
+  spool_pause() {
+    const input = productionSample();
+    const full = planProduction(input);
+    assert.equal(full.state,'ready');
+    const paused = planProduction({ ...input,stopAfter:1 });
+    assert.equal(paused.state,'operator-pause');
+    assert.deepEqual(paused.commands,full.commands.slice(0,paused.checkpoint));
+    assert.equal(paused.commands.at(-1).kind,'trim');
+    input.proof.fabric.maxSpan = 2;
+    assert.equal(planProduction(input).state,'geometry-rejected');
+    assert.deepEqual(planProduction(input).commands,[]);
+  },
   rails() {
     assert.equal(proof().panels[0].ring.length,8);
     assert.throws(() => proof(input => input.panels[0].right.reverse()),/边线交叉/);

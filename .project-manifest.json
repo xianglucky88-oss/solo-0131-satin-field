@@ -169,6 +169,42 @@
       "used_by": [
         "proof"
       ]
+    },
+    {
+      "id": "production-order",
+      "path": "domain/production-order.js",
+      "responsibility": "结合针稿几何和库存生成可执行工单",
+      "used_by": [
+        "spool_shortage",
+        "spool_pause"
+      ]
+    },
+    {
+      "id": "production-ticket",
+      "path": "domain/production-ticket.js",
+      "responsibility": "验证线卷余量、线色、停机段和线尾预留",
+      "used_by": [
+        "spool_shortage",
+        "spool_pause"
+      ]
+    },
+    {
+      "id": "needle-segments",
+      "path": "domain/needle-segments.js",
+      "responsibility": "将针路分解为以剪线结束的不间断段",
+      "used_by": [
+        "spool_shortage",
+        "spool_pause"
+      ]
+    },
+    {
+      "id": "spool-scheduler",
+      "path": "domain/spool-scheduler.js",
+      "responsibility": "逐段分配线卷并输出扣减后的安全前缀",
+      "used_by": [
+        "spool_shortage",
+        "spool_pause"
+      ]
     }
   ],
   "workflows": [
@@ -353,6 +389,42 @@
         "diagnostic",
         "run"
       ]
+    },
+    {
+      "id": "spool_shortage",
+      "name": "余线不足与安全停机",
+      "entry": "POST /api/satin-field/production",
+      "success": "只输出已分配线卷的完整剪线段",
+      "failure": "多卷余线即使足以合计也不可中途换线",
+      "verification": "node tools/check.js spool_shortage",
+      "steps": [
+        "余线不足与安全停机",
+        "只输出已分配线卷的完整剪线段"
+      ],
+      "module_ids": [
+        "production-order",
+        "production-ticket",
+        "needle-segments",
+        "spool-scheduler"
+      ]
+    },
+    {
+      "id": "spool_pause",
+      "name": "工单分段与暂停",
+      "entry": "POST /api/satin-field/production",
+      "success": "已分配的段保留线卷及步号，停在剪线点",
+      "failure": "针稿几何检查失败时不生成机器指令",
+      "verification": "node tools/check.js spool_pause",
+      "steps": [
+        "工单分段与暂停",
+        "已分配的段保留线卷及步号，停在剪线点"
+      ],
+      "module_ids": [
+        "production-order",
+        "production-ticket",
+        "needle-segments",
+        "spool-scheduler"
+      ]
     }
   ],
   "complexity": {
@@ -396,6 +468,14 @@
       {
         "id": "export",
         "description": "机读指令与通过校验的实际操作一一对应"
+      },
+      {
+        "id": "spool_shortage",
+        "description": "只输出已分配线卷的完整剪线段"
+      },
+      {
+        "id": "spool_pause",
+        "description": "已分配的段保留线卷及步号，停在剪线点"
       }
     ]
   }

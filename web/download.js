@@ -7,3 +7,7 @@ export function download(name, content) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+export function exportProduction(value) {
+  return download('satin-production.json', { checkpoint:value.checkpoint, segments:value.cuts, commands:value.commands });
+}

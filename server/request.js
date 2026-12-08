@@ -1,3 +1,5 @@
+import { productionBodyLimit } from './config.js';
+
 export class RequestError extends Error {
   constructor(status, message) {
     super(message);
@@ -24,4 +26,12 @@ export async function readDocument(req, limit) {
   } catch {
     throw new RequestError(400, 'JSON 无法读取');
   }
+}
+
+export async function readProduction(request) {
+  const input = await readDocument(request, productionBodyLimit);
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new RequestError(422, '生产工单输入须为 JSON 对象');
+  }
+  return input;
 }

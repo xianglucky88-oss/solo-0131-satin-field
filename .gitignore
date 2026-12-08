@@ -16,3 +16,6 @@ coverage/
 !.env.*.example
 !.env.*.sample
 !.env.*.template
+
+# 本机下载的生产工单交付文件
+/satin-production.json

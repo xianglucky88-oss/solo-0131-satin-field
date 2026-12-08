@@ -1,3 +1,4 @@
+import { planProduction, productionSample } from '../domain/production-order.js';
 import { readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { run } from '../domain/run.js';
@@ -10,4 +11,5 @@ for (const dir of ['domain', 'server', 'web', 'tools']) {
   }
 }
 run(example());
-console.log('语法与样例装载通过');
+planProduction(productionSample());
+console.log('语法、原样例与生产工单样例装载通过');
